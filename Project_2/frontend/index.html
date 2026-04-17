@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 20px auto; padding: 20px; }
+        .form-group { margin-bottom: 10px; }
+        input { padding: 8px; width: 100%; box-sizing: border-box; }
+        button { padding: 10px; cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
+        .hidden { display: none; }
+        .todo-item { display: flex; justify-content: space-between; padding: 10px; border-bottom: 1px solid #eee; }
+        .todo-item:last-child { border-bottom: none; }
+    </style>
+</head>
+<body>
+    <div id="auth-section">
+        <h2 id="auth-title">Login</h2>
+        <div id="signup-fields" class="hidden">
+            <div class="form-group">
+                <input type="text" id="name" placeholder="Full Name">
+            </div>
+        </div>
+        <div class="form-group">
+            <input type="email" id="email" placeholder="Email">
+        </div>
+        <div class="form-group">
+            <input type="password" id="password" placeholder="Password">
+        </div>
+        <button id="auth-btn">Login</button>
+        <p><a href="#" id="toggle-auth">Don't have an account? Signup</a></p>
+    </div>
+
+    <div id="todo-section" class="hidden">
+        <h2>My Todos <button id="logout-btn" style="background: #dc3545; float: right;">Logout</button></h2>
+        <div class="form-group">
+            <input type="text" id="todo-input" placeholder="What needs to be done?">
+        </div>
+        <button id="add-todo-btn">Add Todo</button>
+        <div id="todo-list"></div>
+    </div>
+
+    <script>
+        let isLogin = true;
+        let currentUser = null;
+
+        const authSection = document.getElementById('auth-section');
+        const signupFields = document.getElementById('signup-fields');
+        const todoSection = document.getElementById('todo-section');
+        const authTitle = document.getElementById('auth-title');
+        const authBtn = document.getElementById('auth-btn');
+        const toggleAuth = document.getElementById('toggle-auth');
+        const logoutBtn = document.getElementById('logout-btn');
+        const todoList = document.getElementById('todo-list');
+        const todoInput = document.getElementById('todo-input');
+        const addTodoBtn = document.getElementById('add-todo-btn');
+
+        function normalizeStoredUser(rawValue) {
+            if (!rawValue) return null;
+
+            try {
+                const parsed = JSON.parse(rawValue);
+
+                if (typeof parsed === 'string' && parsed) {
+                    return { email: parsed };
+                }
+
+                if (parsed && typeof parsed === 'object' && parsed.email) {
+                    return parsed;
+                }
+            } catch (error) {
+                if (rawValue.includes('@')) {
+                    return { email: rawValue };
+                }
+            }
+
+            return null;
+        }
+
+        const savedUser = localStorage.getItem('currentUser');
+        currentUser = normalizeStoredUser(savedUser);
+        if (currentUser && currentUser.email) {
+            showTodos();
+        } else {
+            localStorage.removeItem('currentUser');
+        }
+
+        toggleAuth.onclick = (e) => {
+            e.preventDefault();
+            isLogin = !isLogin;
+            authTitle.innerText = isLogin ? 'Login' : 'Signup';
+            authBtn.innerText = isLogin ? 'Login' : 'Signup';
+            toggleAuth.innerText = isLogin ? "Don't have an account? Signup" : "Already have an account? Login";
+            if (isLogin) {
+                signupFields.classList.add('hidden');
+            } else {
+                signupFields.classList.remove('hidden');
+            }
+        };
+
+        authBtn.onclick = async () => {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const name = document.getElementById('name').value;
+            const endpoint = isLogin ? '/auth/login' : '/auth/signup';
+
+            const payload = isLogin ? { email, password } : { name, email, password };
+
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                if (isLogin) {
+                    currentUser = (data.user && data.user.email) ? data.user : { email };
+                    localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                    showTodos();
+                } else {
+                    alert('Signup successful! Please login.');
+                    toggleAuth.click();
+                }
+            } else {
+                alert(data.message || 'Error occurred');
+            }
+        };
+
+        logoutBtn.onclick = () => {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            authSection.classList.remove('hidden');
+            todoSection.classList.add('hidden');
+        };
+
+        async function showTodos() {
+            authSection.classList.add('hidden');
+            todoSection.classList.remove('hidden');
+            loadTodos();
+        }
+
+        async function loadTodos() {
+            if (!currentUser || !currentUser.email) return;
+
+            const res = await fetch('/todos', {
+                headers: {
+                    'x-user-email': currentUser.email
+                }
+            });
+
+            if (!res.ok) {
+                const data = await res.json();
+                alert(data.message || 'Could not load todos');
+                return;
+            }
+
+            const todos = await res.json();
+            todoList.innerHTML = '';
+            todos.forEach(todo => {
+                const div = document.createElement('div');
+                div.className = 'todo-item';
+                const taskText = todo.task || todo.title || 'Untitled task';
+                div.innerHTML = `
+                    <span>${taskText}</span>
+                    <button onclick="deleteTodo('${todo.id}')" style="background: #dc3545; padding: 5px;">Delete</button>
+                `;
+                todoList.appendChild(div);
+            });
+        }
+
+        addTodoBtn.onclick = async () => {
+            const task = todoInput.value;
+            if (!task.trim()) return;
+
+            if (!currentUser || !currentUser.email) {
+                alert('Please login again.');
+                return;
+            }
+
+            const res = await fetch('/todos', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-user-email': currentUser.email
+                },
+                body: JSON.stringify({ task })
+            });
+            if (res.ok) {
+                todoInput.value = '';
+                loadTodos();
+            } else {
+                const data = await res.json();
+                alert(data.message || 'Could not create todo');
+            }
+        };
+
+        async function deleteTodo(id) {
+            if (!currentUser || !currentUser.email) {
+                alert('Please login again.');
+                return;
+            }
+
+            const res = await fetch(`/todos/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'x-user-email': currentUser.email
+                }
+            });
+            if (res.ok) loadTodos();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+:root {
+  --bg-start: #f7f1e3;
+  --bg-end: #ffd8c2;
+  --panel: #fff7ef;
+  --ink: #1e1e1e;
+  --muted: #5d5d5d;
+  --accent: #de5f31;
+  --accent-dark: #b9461f;
+  --line: #e4c9b6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Outfit", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 20% 20%, #ffe7d8 0%, transparent 40%),
+    radial-gradient(circle at 80% 80%, #ffd5b8 0%, transparent 35%),
+    linear-gradient(135deg, var(--bg-start), var(--bg-end));
+}
+
+.layout {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(420px, 1fr) minmax(320px, 0.8fr);
+  gap: 1rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.2rem;
+  box-shadow: 0 18px 40px rgba(72, 34, 13, 0.1);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin-bottom: 0.35rem;
+}
+
+h2 {
+  margin-bottom: 1rem;
+}
+
+.form-panel p {
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+.preview-panel {
+  align-self: start;
+}
+
+.card-form {
+  display: grid;
+  gap: 0.6rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.7rem 0.8rem;
+  font-size: 1rem;
+}
+
+input:focus {
+  outline: 2px solid #ffc4a7;
+  border-color: var(--accent);
+}
+
+button {
+  margin-top: 0.4rem;
+  border: 0;
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent), #f08b3d);
+  cursor: pointer;
+  transition: transform 120ms ease, box-shadow 120ms ease;
+}
+
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 12px 20px rgba(222, 95, 49, 0.3);
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.status {
+  margin-top: 0.75rem;
+  min-height: 1.25rem;
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.student-card {
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  overflow: hidden;
+  background: #ffffff;
+  max-width: 360px;
+}
+
+.student-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  display: block;
+}
+
+.card-body {
+  padding: 1rem;
+}
+
+.card-body h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.3rem;
+}
+
+.card-body p {
+  color: var(--muted);
+  font-size: 1.05rem;
+}
+
+.hidden {
+  display: none;
+}
+
+.created-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+.created-card {
+  width: 100%;
+}
+
+.created-card img {
+  height: 170px;
+}
+
+@media (max-width: 900px) {
+  .top-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .student-card {
+    max-width: 100%;
+  }
+}

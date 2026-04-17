@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Project 3 - Student Card</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="layout">
+    <section class="top-grid">
+      <section class="panel form-panel">
+        <h1>Create Student Card</h1>
+        <p>Upload image, then enter name and course.</p>
+
+        <form id="cardForm" class="card-form">
+          <label for="image">Profile Image</label>
+          <input id="image" name="image" type="file" accept="image/*" required />
+
+          <label for="name">Name</label>
+          <input id="name" name="name" type="text" placeholder="Enter full name" required />
+
+          <label for="course">Course</label>
+          <input id="course" name="course" type="text" placeholder="Enter course name" required />
+
+          <button type="submit">Create Card</button>
+        </form>
+
+        <p id="status" class="status"></p>
+      </section>
+
+      <section class="panel preview-panel">
+        <h2>Live Preview</h2>
+        <article id="card" class="student-card hidden">
+          <img id="cardImage" alt="Student" />
+          <div class="card-body">
+            <h3 id="cardName"></h3>
+            <p id="cardCourse"></p>
+          </div>
+        </article>
+      </section>
+    </section>
+
+    <section class="panel history-panel">
+      <h2>Created Cards</h2>
+      <div id="createdCards" class="created-cards"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
